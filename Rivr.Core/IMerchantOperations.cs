@@ -186,11 +186,6 @@ public interface IMerchantOperations
     Task<HeartbeatResponse> SendHeartbeatAsync(SendHeartbeatRequest heartbeat, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Operations for fetching webhooks via the webhook aggregator.
-    /// </summary>
-    IWebhookAggregatorOperations Webhooks { get; }
-
-    /// <summary>
     /// Gets the merchant details.
     /// </summary>
     /// <param name="merchantId"></param>

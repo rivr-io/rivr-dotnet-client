@@ -1,4 +1,6 @@
-﻿namespace Rivr.Core.Constants;
+using System;
+
+namespace Rivr.Core.Constants;
 
 /// <summary>
 /// Represents the client configuration.
@@ -28,10 +30,12 @@ public class ClientConfig
     /// <summary>
     /// The base URI for the Webhook Aggregator service.
     /// </summary>
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
     public const string WebhookAggregatorBaseUri = "https://webhook-aggregator.rivr.io/";
 
     /// <summary>
     /// The base URI for the test Webhook Aggregator service.
     /// </summary>
-    public const string WebhookAggregatorBaseUriTest = "https://webhook-aggregator.test.rivr.tech/";
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
+    public const string WebhookAggregatorBaseUriTest = "https://webhook-aggregator.test.rivr.io/";
 }

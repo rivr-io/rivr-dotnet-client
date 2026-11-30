@@ -7,17 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+### Removed
 
-- **The webhook bundle calls send the merchant's access token** (RIV-4597). `Webhooks.CreateBundleAsync`, `GetNextUnreadBundleAsync`, `GetBundleAsync` and `MarkBundleAsReadAsync` now fetch the same access token as the calls to the API and send it as `Authorization: Bearer`. The webhook aggregator requires a token: it answers 401 without one and 403 for a token that belongs to another merchant than the one in the address. Nothing changes in how the client is configured. The public constructor `WebhookAggregatorClient(Client, Guid)` is still there and fetches the token with the client's credentials; it now throws `ArgumentNullException` for a null client, and `ArgumentException` when the client is configured with merchant credentials and the id is another merchant's. When the token request fails, the call throws what the token request throws (`UnauthorizedException`, `ForbiddenException` or `RivrHttpRequestException`), and when the answer has no access token it throws `InvalidOperationException`. In both cases nothing is sent to the aggregator.
+- **The webhook bundles** (RIV-4597). `IMerchantOperations.Webhooks`, `IWebhookAggregatorOperations`, `WebhookAggregatorClient` and the models `Bundle`, `Webhook` and `GetBundleResponse` (in `Rivr.Core.Models.Webhooks`) are gone. The service behind them no longer has the bundle endpoints (`merchants/{merchantId}/webhook-bundles` answers 404), and no integration used them: for 30 days before the removal no bundle was created or acknowledged in production. Code that calls `Webhooks.*` no longer compiles, and a class of your own that implements `IMerchantOperations` has one member less to implement. To receive order notifications, set `callbackUrl` on the order and verify the delivery with `WebhookSignature.Verify` (see "Verifying the callback signature" in the README). Upgrade `Rivr` and `Rivr.Core` together, as always.
+
+### Deprecated
+
+- The settings for the webhook aggregator's address are marked `[Obsolete]` and no longer used: `Config.WebhookAggregatorBaseUri`, `Config.WebhookAggregatorBaseUriTest`, `ClientConfig.WebhookAggregatorBaseUri`, `ClientConfig.WebhookAggregatorBaseUriTest`, `RivrClientOptions.WebhookAggregatorBaseUri` and `WebhookAggregatorBaseUri` on the client builder. They stay so that existing configuration keeps compiling and binding.
+- The constructor `Client(HttpClient, HttpClient, HttpClient, Config, IMemoryCache)` is marked `[Obsolete]`. The third `HttpClient` is not used, but it is still disposed with the client. Use the new `Client(HttpClient authHttpClient, HttpClient apiHttpClient, Config, IMemoryCache)`. `AddRivr` no longer registers the named `HttpClient` "WebhookAggregatorClient".
 
 ### Fixed
 
-- A 403 answer without a body, or with a body that is not JSON, throws `ForbiddenException`. It threw `SerializationException` before, which hid the reason. The webhook aggregator answers a bare 403 for a token that belongs to another merchant.
-
-- `Webhooks.GetBundleAsync` returns `null` for a bundle that does not exist. It read the empty body of the 204 answer before it checked the status, and threw.
-- The webhook aggregator's address in the test environment is `https://webhook-aggregator.test.rivr.tech/`. The address before, `webhook-aggregator.test.rivr.io`, has no DNS record, so the bundle calls could not reach the test environment.
-
+- A 403 answer without a body, or with a body that is not JSON, throws `ForbiddenException`. It threw `SerializationException` before, which hid the reason.
 ### Added
 
 - `WebhookSignature.Verify` (in `Rivr.Core.Webhooks`) — verifies the `Rivr-Signature` header of a webhook delivery with the rules of the developer portal's guide "Verify the webhook signature" and the guide's test vectors (RIV-3327). It takes the body as the bytes that arrived or as a string, one secret or several (for a key rotation), and a tolerance (5 minutes either way by default; `tolerance` and `now` are arguments), compares in constant time, and answers `false`, never throws, for a missing or broken header, a changed body, another key and an empty secret. `RivrWebhookSignature.IsValid` is unchanged. See "Verifying the callback signature" in the README.

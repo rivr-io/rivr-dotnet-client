@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Net.Http;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
@@ -50,12 +50,6 @@ public static class ServiceCollectionExtensions
                 : new Uri(ClientConfig.ApiBaseUriTest);
         });
 
-        services.AddHttpClient("WebhookAggregatorClient", client =>
-        {
-            client.BaseAddress = rivrClientBuilder.Environment == Environment.Production
-                ? new Uri(ClientConfig.WebhookAggregatorBaseUri)
-                : new Uri(ClientConfig.WebhookAggregatorBaseUriTest);
-        });
 
         services.AddSingleton<IClient>(provider =>
         {
@@ -68,11 +62,10 @@ public static class ServiceCollectionExtensions
 
             var authHttpClient = provider.GetRequiredService<IHttpClientFactory>().CreateClient("AuthClient");
             var apiHttpClient = provider.GetRequiredService<IHttpClientFactory>().CreateClient("ApiClient");
-            var webhookAggregatorHttpClient = provider.GetRequiredService<IHttpClientFactory>().CreateClient("WebhookAggregatorClient");
 
             var config = rivrClientBuilder.ToConfig();
 
-            return new Client(authHttpClient, apiHttpClient, webhookAggregatorHttpClient, config, memoryCache);
+            return new Client(authHttpClient, apiHttpClient, config, memoryCache);
         });
         return services;
     }

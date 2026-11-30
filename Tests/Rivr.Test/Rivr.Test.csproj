@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFramework>net8.0</TargetFramework>
@@ -6,6 +6,8 @@
 		<Nullable>enable</Nullable>
 
 		<IsPackable>false</IsPackable>
+    <!-- The tests still use the obsolete Client constructor with a webhook aggregator HttpClient, on purpose: it must keep working. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
 		<IsTestProject>true</IsTestProject>
 
 		<SignAssembly>True</SignAssembly>
