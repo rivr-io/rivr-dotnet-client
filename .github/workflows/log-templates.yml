@@ -1,0 +1,12 @@
+name: Log templates
+
+# Flottkollens LOG-04: fäller en PR som inför interpolerade eller dynamiska Serilog-mallar.
+# Granskar bara ändrade rader. Se LOG-TEMPLATE-LINT.md i rivr-build-templates.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  log-templates:
+    uses: rivr-io/rivr-build-templates/.github/workflows/log-template-lint.yml@v1.1.0
