@@ -2,8 +2,21 @@
 # Minor- och patch-uppdateringar grupperas till ett PR per ekosystem och vecka
 # så att flödet inte dränker repot.
 version: 2
+
+# Rivr.* ligger i GitHub Packages. Dependabot läser bara Dependabot-hemligheter, så
+# registret använder Dependabot-hemligheten GH_PACKAGES_TOKEN på org-nivå (read:packages).
+# Den heter som Actions-hemligheten, så att också CI hittar paketen i Dependabots PR:er.
+registries:
+  github-rivr:
+    type: nuget-feed
+    url: https://nuget.pkg.github.com/rivr-io/index.json
+    username: __token__
+    password: ${{ secrets.GH_PACKAGES_TOKEN }}
+
 updates:
   - package-ecosystem: nuget
+    registries:
+      - github-rivr
     directories:
       - "/Rivr"
       - "/Rivr.Core"
