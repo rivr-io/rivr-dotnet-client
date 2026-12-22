@@ -1,3 +1,4 @@
+using System;
 namespace Rivr.Core.Models.Setup;
 
 /// <summary>
@@ -43,5 +44,6 @@ public class RivrClientOptions
     /// <summary>
     /// Gets or sets the Webhook Aggregator base URI.
     /// </summary>
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
     public string? WebhookAggregatorBaseUri { get; set; }
 }

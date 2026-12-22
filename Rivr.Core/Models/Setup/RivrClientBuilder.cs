@@ -1,4 +1,8 @@
+using System;
 namespace Rivr.Core.Models.Setup;
+
+// The obsolete WebhookAggregatorBaseUri is still carried through, so that existing configuration keeps compiling and binding.
+#pragma warning disable CS0618
 
 /// <summary>
 /// Represents the Rivr client configurator.
@@ -27,6 +31,7 @@ public class RivrClientBuilder : IRivrClientBuilder
     public string? ApiBaseUri { get; internal set; }
 
     /// <inheritdoc />
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
     public string? WebhookAggregatorBaseUri { get; internal set; }
 
     /// <summary>

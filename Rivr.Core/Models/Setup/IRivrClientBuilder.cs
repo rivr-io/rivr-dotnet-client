@@ -1,3 +1,4 @@
+using System;
 using Rivr.Core.Models.Merchants;
 
 namespace Rivr.Core.Models.Setup;
@@ -49,5 +50,6 @@ public interface IRivrClientBuilder
     /// Gets the Webhook Aggregator base URI.
     /// There is a default value based on Environment if not set.
     /// </summary>
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
     public string? WebhookAggregatorBaseUri { get; }
 }

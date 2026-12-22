@@ -22,7 +22,7 @@ public class Client : IClient
 
     internal readonly HttpClient AuthHttpClient;
     internal readonly HttpClient ApiHttpClient;
-    internal readonly HttpClient WebhookAggregatorHttpClient;
+    private readonly HttpClient? _unusedWebhookAggregatorHttpClient;
     internal readonly IMemoryCache MemoryCache;
 
     internal readonly Credentials Credentials;
@@ -41,7 +41,7 @@ public class Client : IClient
     /// </summary>
     /// <param name="config"></param>
     /// <param name="memoryCache"></param>
-    public Client(Config config, IMemoryCache memoryCache) : this(new HttpClient(), new HttpClient(), new HttpClient(), config, memoryCache)
+    public Client(Config config, IMemoryCache memoryCache) : this(new HttpClient(), new HttpClient(), config, memoryCache)
     {
     }
 
@@ -50,11 +50,26 @@ public class Client : IClient
     /// </summary>
     /// <param name="authHttpClient"></param>
     /// <param name="apiHttpClient"></param>
-    /// <param name="webhookAggregatorHttpClient"></param>
+    /// <param name="webhookAggregatorHttpClient">Not used. It is disposed with the client, as before.</param>
     /// <param name="config"></param>
     /// <param name="memoryCache"></param>
     /// <exception cref="ArgumentNullException"></exception>
+    [Obsolete("The webhook bundles were removed from the Rivr platform. Use the constructor without webhookAggregatorHttpClient.")]
     public Client(HttpClient authHttpClient, HttpClient apiHttpClient, HttpClient webhookAggregatorHttpClient, Config config, IMemoryCache memoryCache)
+        : this(authHttpClient, apiHttpClient, config, memoryCache)
+    {
+        _unusedWebhookAggregatorHttpClient = webhookAggregatorHttpClient;
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="Client"/> class.
+    /// </summary>
+    /// <param name="authHttpClient"></param>
+    /// <param name="apiHttpClient"></param>
+    /// <param name="config"></param>
+    /// <param name="memoryCache"></param>
+    /// <exception cref="ArgumentNullException"></exception>
+    public Client(HttpClient authHttpClient, HttpClient apiHttpClient, Config config, IMemoryCache memoryCache)
     {
         Config = config ?? throw new ArgumentNullException(nameof(config));
 
@@ -62,7 +77,6 @@ public class Client : IClient
 
         AuthHttpClient = authHttpClient;
         ApiHttpClient = apiHttpClient;
-        WebhookAggregatorHttpClient = webhookAggregatorHttpClient;
         MemoryCache = memoryCache;
 
         AuthHttpClient.BaseAddress = Config.Environment == Environment.Production
@@ -73,9 +87,6 @@ public class Client : IClient
             ? new Uri(Config.ApiBaseUri)
             : new Uri(Config.ApiBaseUriTest);
 
-        WebhookAggregatorHttpClient.BaseAddress = Config.Environment == Environment.Production
-            ? new Uri(Config.WebhookAggregatorBaseUri)
-            : new Uri(Config.WebhookAggregatorBaseUriTest);
     }
 
     /// <inheritdoc />
@@ -105,7 +116,7 @@ public class Client : IClient
     {
         AuthHttpClient.Dispose();
         ApiHttpClient.Dispose();
-        WebhookAggregatorHttpClient.Dispose();
+        _unusedWebhookAggregatorHttpClient?.Dispose();
         GC.SuppressFinalize(this);
     }
 }

@@ -29,6 +29,32 @@ public class ClientDisposeTests
     }
 
     [Test]
+    public void ConstructorWithoutWebhookAggregatorClient_SetsBaseAddressesAndDisposes()
+    {
+        // The webhook bundles are gone, and this is the constructor to use.
+        var config = new Config(clientId: "clientId", clientSecret: "clientSecret");
+        var authHttpClient = new HttpClient();
+        var apiHttpClient = new HttpClient();
+
+        var client = new Client(authHttpClient, apiHttpClient, config, new MemoryCache(new MemoryCacheOptions()));
+
+        authHttpClient.BaseAddress.ShouldBe(new Uri(config.AuthBaseUri));
+        apiHttpClient.BaseAddress.ShouldBe(new Uri(config.ApiBaseUri));
+
+        client.Dispose();
+
+        Should.Throw<ObjectDisposedException>(() => authHttpClient.GetAsync("http://localhost").GetAwaiter().GetResult());
+        Should.Throw<ObjectDisposedException>(() => apiHttpClient.GetAsync("http://localhost").GetAwaiter().GetResult());
+    }
+
+    [Test]
+    public void IMerchantOperations_HasNoWebhookBundles()
+    {
+        typeof(Rivr.Core.IMerchantOperations).GetProperty("Webhooks").ShouldBeNull();
+        typeof(Client).Assembly.GetType("Rivr.WebhookAggregatorClient").ShouldBeNull();
+    }
+
+    [Test]
     public void Dispose_CanBeCalledMultipleTimes()
     {
         // Arrange

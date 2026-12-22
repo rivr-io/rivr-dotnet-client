@@ -270,9 +270,6 @@ public class MerchantClient : IMerchantOperations
     }
 
     /// <inheritdoc />
-    public IWebhookAggregatorOperations Webhooks => new WebhookAggregatorClient(_client, _merchantId);
-
-    /// <inheritdoc />
     public async Task<Merchant> GetMerchantAsync(Guid merchantId, CancellationToken cancellationToken = default)
     {
         if (merchantId == Guid.Empty)

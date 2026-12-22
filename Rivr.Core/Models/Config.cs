@@ -1,3 +1,4 @@
+using System;
 using Rivr.Core.Constants;
 
 namespace Rivr.Core.Models;
@@ -73,11 +74,13 @@ public class Config(
     /// <summary>
     /// The base URI for the Webhook Aggregator endpoint. (Has a default value)
     /// </summary>
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
     public string WebhookAggregatorBaseUri { get; set; } = webhookAggregatorBaseUri ?? ClientConfig.WebhookAggregatorBaseUri;
 
     /// <summary>
     /// The base URI for the Webhook Aggregator endpoint in the test environment. (Has a default value)
     /// </summary>
+    [Obsolete("The webhook bundles were removed from the Rivr platform. The value is not used.")]
     public string WebhookAggregatorBaseUriTest { get; set; } = ClientConfig.WebhookAggregatorBaseUriTest;
 
     /// <summary>
