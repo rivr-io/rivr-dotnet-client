@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-22
+
 ### Removed
 
 - **The webhook bundles** (RIV-4597). `IMerchantOperations.Webhooks`, `IWebhookAggregatorOperations`, `WebhookAggregatorClient` and the models `Bundle`, `Webhook` and `GetBundleResponse` (in `Rivr.Core.Models.Webhooks`) are gone. The service behind them no longer has the bundle endpoints (`merchants/{merchantId}/webhook-bundles` answers 404), and no integration used them: for 30 days before the removal no bundle was created or acknowledged in production. Code that calls `Webhooks.*` no longer compiles, and a class of your own that implements `IMerchantOperations` has one member less to implement. To receive order notifications, set `callbackUrl` on the order and verify the delivery with `WebhookSignature.Verify` (see "Verifying the callback signature" in the README). Upgrade `Rivr` and `Rivr.Core` together, as always.
@@ -19,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A 403 answer without a body, or with a body that is not JSON, throws `ForbiddenException`. It threw `SerializationException` before, which hid the reason.
+
+## [2.6.0] - 2026-10-29
+
 ### Added
 
 - `WebhookSignature.Verify` (in `Rivr.Core.Webhooks`) — verifies the `Rivr-Signature` header of a webhook delivery with the rules of the developer portal's guide "Verify the webhook signature" and the guide's test vectors (RIV-3327). It takes the body as the bytes that arrived or as a string, one secret or several (for a key rotation), and a tolerance (5 minutes either way by default; `tolerance` and `now` are arguments), compares in constant time, and answers `false`, never throws, for a missing or broken header, a changed body, another key and an empty secret. `RivrWebhookSignature.IsValid` is unchanged. See "Verifying the callback signature" in the README.
