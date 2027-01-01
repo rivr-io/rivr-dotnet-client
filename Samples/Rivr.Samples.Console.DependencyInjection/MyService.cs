@@ -11,14 +11,14 @@ public class MyService(IClient client, ILogger<MyService> logger) : IHostedServi
     {
         logger.LogInformation("Checking API health (unauthenticated)");
         var health = await client.GetHealthAsync();
-        logger.LogInformation("Result: " + health.Message);
+        logger.LogInformation("Result: {Message}", health.Message);
 
 
         logger.LogInformation("Checking API health (authenticated)");
         var healthAsPlatform = await client
             .AsPlatform()
             .GetHealthSecureAsync(cancellationToken);
-        logger.LogInformation("Result: " + healthAsPlatform.Message);
+        logger.LogInformation("Result: {Message}", healthAsPlatform.Message);
 
 
         logger.LogInformation("Getting merchants");
@@ -30,7 +30,7 @@ public class MyService(IClient client, ILogger<MyService> logger) : IHostedServi
         logger.LogInformation("Merchants:");
         foreach (var merchant in merchantsResponse.Merchants)
         {
-            logger.LogInformation("\t- " + merchant.Name);
+            logger.LogInformation("\t- {MerchantName}", merchant.Name);
         }
 
 
@@ -40,7 +40,7 @@ public class MyService(IClient client, ILogger<MyService> logger) : IHostedServi
         var healthOnBehalfOfMerchant = await client
             .AsOrOnBehalfOfMerchant(merchantId)
             .GetHealthSecureAsync();
-        logger.LogInformation("Result: " + healthOnBehalfOfMerchant.Message);
+        logger.LogInformation("Result: {Message}", healthOnBehalfOfMerchant.Message);
 
 
         logger.LogInformation("Checking API health (on behalf of merchant)");
@@ -50,10 +50,10 @@ public class MyService(IClient client, ILogger<MyService> logger) : IHostedServi
 
         foreach (var device in devices)
         {
-            logger.LogInformation("Device: " + device.Name);
-            logger.LogInformation("\t- Id: " + device.Id);
-            logger.LogInformation("\t- DeviceUniqueId: " + device.DeviceUniqueId);
-            logger.LogInformation("\t- IsOnline: " + device.IsOnline);
+            logger.LogInformation("Device: {DeviceName}", device.Name);
+            logger.LogInformation("\t- Id: {DeviceId}", device.Id);
+            logger.LogInformation("\t- DeviceUniqueId: {DeviceUniqueId}", device.DeviceUniqueId);
+            logger.LogInformation("\t- IsOnline: {IsOnline}", device.IsOnline);
         }
 
 
@@ -80,7 +80,7 @@ public class MyService(IClient client, ILogger<MyService> logger) : IHostedServi
         var orderResult = await client
             .AsOrOnBehalfOfMerchant(merchantId)
             .CreateOrderAsync(order);
-        logger.LogInformation("Order created with ID: " + orderResult.Id);
+        logger.LogInformation("Order created with ID: {OrderId}", orderResult.Id);
 
         logger.LogInformation("Waiting 2 seconds before getting order");
         Thread.Sleep(2000);
@@ -89,7 +89,7 @@ public class MyService(IClient client, ILogger<MyService> logger) : IHostedServi
         var orderResponse = await client
             .AsOrOnBehalfOfMerchant(merchantId)
             .GetOrderAsync(orderResult.Id);
-        logger.LogInformation("Order ID: " + orderResponse.Id);
+        logger.LogInformation("Order ID: {OrderId}", orderResponse.Id);
 
 
         logger.LogInformation("Refund order");
