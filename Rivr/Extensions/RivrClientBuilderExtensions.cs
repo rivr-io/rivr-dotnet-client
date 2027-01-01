@@ -1,5 +1,6 @@
 ﻿using Rivr.Core.Models;
 using Rivr.Core.Models.Setup;
+using Environment = Rivr.Core.Models.Environment;
 
 namespace Rivr.Extensions;
 
